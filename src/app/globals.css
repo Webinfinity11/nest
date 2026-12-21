@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "./intro.css";
+@import "./site.css";
+@import "./sections.css";
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ink: #0e1430;
+  --color-navy: #263058;
+  --color-slate: #46538c;
+  --color-haze: #a3afd8;
+  --color-ice: #dce3f5;
+  --color-field: #edf0f8;
+  --color-paper: #fbfcff;
+  --color-lamp: #ffb85c;
+
+  --font-sans: var(--font-noto), sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* z-index scale: canvas 0, content 10, nav 40, menu 50, preloader 60 */
+}
+
+html { background: var(--color-field); color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { color: var(--color-navy); font-family: var(--font-sans); font-synthesis: none; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--color-navy); color: var(--color-paper); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Type voice from the logotype: NEST (heavy) + GROUP (light), one family. */
+@utility heavy { font-weight: 800; }
+@utility light { font-weight: 250; }
+@utility display { font-size: clamp(2.25rem, 5.1vw, 5.5rem); line-height: 1.08; letter-spacing: -0.025em; }
+@utility title { font-size: clamp(1.9rem, 3.6vw, 3.75rem); line-height: 1.12; letter-spacing: -0.02em; }
+@utility lead { font-size: clamp(1.0625rem, 1.4vw, 1.45rem); line-height: 1.6; }
+@utility shell { width: 100%; max-width: 1760px; margin-inline: auto; padding-inline: clamp(1.25rem, 3vw, 3.5rem); }
+
+/* The mark's own cut: the 35deg diagonal that separates its three pieces. */
+@utility cut-tr { clip-path: polygon(0 0, calc(100% - 1.1em) 0, 100% 0.77em, 100% 100%, 0 100%); }
+
+/* Brand corner, site-wide: square edges with the top-right corner cut, like the logo and the buttons.
+   Big surfaces take a 28px cut, small panels and buttons a smaller one. Delete this block to go back to plain squares. */
+.story-media, .svc-card, .work-card, .stack-card, .contact-tile, .foot-panel {
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+.lang-panel, .site-pill-dark, .contact-tile-go, .foot-pill-btn {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+/* A clipped element hides an outline drawn outside it, so draw focus inside. */
+.cut-tr:focus-visible, .site-pill-dark:focus-visible { outline-offset: -4px; }
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: no-preference) { html:not(.lenis) { scroll-behavior: smooth; } }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* Daylight block: opaque, covers the fixed canvas. */
+.daylight { background: var(--color-field); color: var(--color-navy); color-scheme: light; position: relative; }
+.daylight ::selection { background: var(--color-navy); color: var(--color-paper); }
+.daylight :focus-visible { outline-color: var(--color-navy); }

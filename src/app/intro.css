@@ -1,0 +1,95 @@
+/* ---- Preloader: painted by HTML and CSS alone until the script takes over ---- */
+.intro { display: none; position: fixed; inset: 0; z-index: 60; overflow: hidden; color: var(--color-navy); }
+html[data-intro] { overflow: hidden; }
+html[data-intro] .intro { display: block; }
+.intro-ground { position: absolute; inset: 0; background: var(--color-field); }
+/* Same frame as the film's `object-fit: cover`, so the flat mark and the first frame coincide. */
+.intro { --film-h: max(100dvh, 62.5vw); --mark: calc(var(--film-h) * 0.36); }
+@media (orientation: portrait) { .intro { --film-h: max(100dvh, 200vw); --mark: calc(var(--film-h) * 0.2); } }
+.intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.intro-plan { position: absolute; left: 50%; top: 50%; width: var(--mark); height: var(--mark); translate: -50% -50%; overflow: visible; }
+.intro-outline { fill: none; stroke: var(--color-navy); stroke-width: 1.3; }
+.intro-outline path { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+.intro-mark { fill: var(--color-navy); }
+.intro-mark path { opacity: 0; }
+
+.intro-count { position: absolute; left: clamp(1.25rem, 4vw, 4rem); bottom: max(1.5rem, env(safe-area-inset-bottom)); font-size: clamp(4.5rem, 13vw, 12rem); line-height: 0.8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; font-weight: 100; }
+.intro-motto { white-space: nowrap; position: absolute; right: clamp(1.25rem, 4vw, 4rem); bottom: max(1.5rem, env(safe-area-inset-bottom)); text-align: right; font-size: clamp(0.875rem, 1.2vw, 1.15rem); line-height: 1.35; }
+
+/* ---- First screen ---- */
+/* Wide: two equal columns inside the page margins. The house stands on the bottom edge; the copy is centred on the
+   house, beside it.
+   Narrow: copy first, the house below it. */
+.hero { z-index: 41; overflow: clip; background: linear-gradient(90deg, #e6edfa, #cbdef5 21%, #a3c2e5 42%, #78a5d8 62%, #5584c1 83%, #37629f); }
+/* The house and its service cards share one box, so the cards keep their places on the house at every size. */
+.hero-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-content: end; align-items: center; column-gap: clamp(1.5rem, 2.5vw, 3rem); }
+.hero-house { position: relative; align-self: end; justify-self: end; width: min(100%, (100svh - 96px) * 1.087); }
+.hero-art { display: block; width: 100%; height: auto; }
+
+/* Systems are called out on the house the way a drawing annotates a section: a point, a hairline leader and the
+   words on a plain ink plate resting on it. Nothing shows at rest; over the house the picture dims and every callout draws out of
+   its point, in order of weight. */
+.hero-house { outline: none; }
+.hero-art { transition: filter 600ms var(--ease-out-expo); }
+.hero-spots { margin: 0; padding: 0; list-style: none; }
+.hero-spot { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; --d: 0ms; }
+.hero-spot-dot { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-paper); opacity: 0; transform: scale(0); transition: transform 140ms ease-in, opacity 120ms ease-in; }
+.hero-spot-dot::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgb(251 252 255 / 0.55); }
+
+.hero-tag {
+  position: absolute; left: 0; bottom: 0; padding: 0 0 0 22px; white-space: nowrap; pointer-events: none;
+  border-bottom: 1px solid rgb(251 252 255 / 0.8);
+  clip-path: inset(-24px 100% -2px 0); transition: clip-path 160ms ease-in;
+}
+.hero-tag-body { display: grid; gap: 0.3em; padding: 0.55em 0.8em 0.6em; font-size: 13.5px; line-height: 1.15; color: var(--color-paper); background: rgb(14 20 48 / 0.86); opacity: 0; transform: translateY(4px); transition: opacity 120ms ease-in, transform 120ms ease-in; }
+.hero-tag-body strong { font-weight: 650; letter-spacing: 0.01em; }
+.hero-tag-body span { font-weight: 300; font-size: 0.85em; color: rgb(251 252 255 / 0.78); }
+
+/* Callouts on the right half run back over the house instead of off the page. */
+.hero-spot:is([data-service="lowvoltage"], [data-service="workshop"], [data-service="bms"]) .hero-tag { left: auto; right: 0; padding: 0 22px 0 0; text-align: right; clip-path: inset(-24px 0 -2px 100%); }
+
+/* The roof point sits against the sky, where white words would not read: its words hang under the leader. */
+.hero-spot[data-service="solar"] .hero-tag { bottom: auto; top: 0; padding: 0 0 0 22px; border-bottom: 0; border-top: 1px solid rgb(251 252 255 / 0.8); }
+.hero-spot[data-service="solar"] .hero-tag-body { transform: translateY(-4px); }
+
+.hero-house:is(:hover, :focus-visible) .hero-art { filter: brightness(0.5) saturate(0.8); }
+.hero-house:is(:hover, :focus-visible) .hero-spot-dot { opacity: 1; transform: none; transition: transform 420ms var(--ease-out-expo) var(--d), opacity 120ms ease var(--d); }
+.hero-house:is(:hover, :focus-visible) .hero-tag { clip-path: inset(-24px 0 -2px 0); transition: clip-path 700ms var(--ease-out-expo) calc(var(--d) + 60ms); }
+.hero-house:is(:hover, :focus-visible) .hero-tag-body { opacity: 1; transform: none; transition: opacity 300ms ease calc(var(--d) + 160ms), transform 500ms var(--ease-out-expo) calc(var(--d) + 160ms); }
+.hero-house:focus-visible .hero-art { outline: 2px solid var(--color-paper); outline-offset: 4px; }
+
+/* Order of weight; the gaps shrink so the group lands as one wave. */
+.hero-spot[data-service="bms"] { --x: 58%; --y: 64%; --d: 0ms; }
+.hero-spot[data-service="scada"] { --x: 17%; --y: 33%; --d: 55ms; }
+.hero-spot[data-service="energy"] { --x: 45%; --y: 47%; --d: 105ms; }
+.hero-spot[data-service="lowvoltage"] { --x: 72%; --y: 29%; --d: 150ms; }
+.hero-spot[data-service="solar"] { --x: 47%; --y: 8%; --d: 190ms; }
+.hero-spot[data-service="ev"] { --x: 4%; --y: 88%; --d: 222ms; }
+.hero-spot[data-service="workshop"] { --x: 76%; --y: 78%; --d: 248ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-house .hero-tag { clip-path: none !important; opacity: 0; transition: opacity 150ms ease !important; }
+  .hero-house:is(:hover, :focus-visible) .hero-tag { opacity: 1; }
+  .hero-house .hero-tag-body { transform: none !important; }
+}
+
+@media (max-width: 767.98px), (orientation: portrait) and (max-width: 1100px) {
+  .hero { background: linear-gradient(#eef1fb, #dfe7f8); }
+  .hero-body { grid-template-columns: minmax(0, 1fr); align-content: stretch; align-items: start; }
+  .hero-house { justify-self: center; align-self: end; width: min(100%, 40rem); }
+  .hero-tag { padding-left: 16px; white-space: normal; width: max-content; max-width: 11rem; }
+  .hero-spot:is([data-service="lowvoltage"], [data-service="workshop"], [data-service="bms"]) .hero-tag { padding-right: 16px; }
+  .hero-spot[data-service="solar"] .hero-tag { padding-left: 16px; }
+  .hero-tag-body { font-size: 12px; }
+  .hero-tag-body span { display: none; }
+  .hero-spot[data-service="bms"] { --y: 61%; }
+  .hero-spot[data-service="lowvoltage"] { --y: 24%; }
+  .hero-spot[data-service="scada"] { --y: 37%; }
+  .hero-spot[data-service="workshop"] { --y: 74%; }
+  .hero-spot[data-service="ev"] { --y: 92%; }
+  .hero-tag-body { max-width: 11rem; }
+  .hero-copy { padding-block: 2.5rem 2rem; }
+}
+.cta { transition: transform 140ms var(--ease-out-expo), background-color 180ms ease; touch-action: manipulation; }
+.cta:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .cta:hover { background-color: var(--color-slate); } }

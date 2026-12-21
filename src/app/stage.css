@@ -1,0 +1,91 @@
+/* Builder A: stage, preloader, hero, about, systems */
+
+/* ---- 3D canvas ---- */
+.stage-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 500ms var(--ease-out-expo); }
+
+/* The flat mark stands in for the building when there is no WebGL, or no JS at all. Scrolls away with the hero. */
+.stage-poster { display: none; position: absolute; z-index: 0; pointer-events: none; fill: var(--color-navy); top: -6svh; right: -7vw; width: min(62vw, 104svh); }
+html:not([data-js]) .stage-poster, html[data-stage="failed"] .stage-poster { display: block; }
+
+/* ---- Preloader ---- */
+@property --fill { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.preloader { display: none; position: fixed; inset: 0; z-index: 60; overflow: hidden; }
+html[data-intro] .preloader { display: block; animation: pl-failsafe 300ms 7s forwards; }
+html[data-intro] { overflow: hidden; }
+.pl-ground { position: absolute; inset: 0; background: var(--color-ink); }
+.pl-mark { position: absolute; left: 50%; top: 50%; width: min(36vw, 36svh); min-width: 148px; aspect-ratio: 1; translate: -50% -50%; --fill: 0; transition: --fill 480ms cubic-bezier(0.5, 0, 0.2, 1); }
+.pl-zoom { position: absolute; inset: 0; animation: pl-zoom 1300ms cubic-bezier(0.6, 0, 0.1, 1) -160ms both; }
+.pl-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pl-rails line { stroke: var(--color-slate); stroke-width: 1; vector-effect: non-scaling-stroke; animation: pl-rail 1500ms linear both; }
+.pl-plan { fill: var(--color-slate); }
+/* Real progress: ice floods the plan along the mark's own 35deg cut. */
+.pl-fill { fill: var(--color-ice); clip-path: polygon(-5% calc(175% - var(--fill) * 250%), 105% calc(98% - var(--fill) * 250%), 105% 180%, -5% 180%); }
+.pl-mark [data-piece] { animation-duration: 1080ms; animation-timing-function: cubic-bezier(0.5, 0.05, 0.1, 1); animation-fill-mode: both; }
+.pl-mark [data-piece="arch"] { animation-name: pl-arch; animation-delay: -160ms; }
+.pl-mark [data-piece="pillar"] { animation-name: pl-pillar; animation-delay: -70ms; }
+.pl-mark [data-piece="base"] { animation-name: pl-base; animation-delay: 20ms; }
+
+@keyframes pl-zoom { from { transform: scale(2.1); } }
+@keyframes pl-arch { from { transform: translate(-200px, -140px); } }
+@keyframes pl-pillar { from { transform: translate(190px, -133px); } }
+@keyframes pl-base { from { transform: translate(-190px, 133px); } }
+@keyframes pl-rail { 0% { opacity: 0.5; } 10%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
+
+/* ---- Hero ---- */
+.hero { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding-block: 96px max(2.5rem, env(safe-area-inset-bottom)); }
+.hero-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; text-decoration-color: var(--color-slate); transition: text-decoration-color 180ms ease; }
+.cta, .hero-link { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.cta { transition: transform 140ms var(--ease-out-expo), background-color 180ms ease; }
+.cta:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover { background-color: var(--color-ice); }
+  .hero-link:hover { text-decoration-color: var(--color-lamp); }
+}
+/* Narrow: the copy sits on ink below the building, not on its windows. */
+.hero-shade { display: none; }
+@media (max-width: 767.98px) {
+  .hero { position: relative; isolation: isolate; }
+  .hero-shade { display: block; position: absolute; z-index: -1; inset: 34svh 0 0; background: linear-gradient(transparent, var(--color-ink) 22% 78%, transparent); }
+}
+@media (min-width: 768px) {
+  .hero { justify-content: center; padding-bottom: 72px; }
+}
+
+/* ---- About ---- */
+.statement { font-size: clamp(1.9rem, 4.3vw, 4.6rem); line-height: 1.16; letter-spacing: -0.02em; text-wrap: wrap; }
+.statement .word { display: inline-block; white-space: nowrap; }
+
+/* ---- Systems: a plain open list by default, the story only when JS asks for it ---- */
+.sys-list { display: grid; gap: 2.75rem; }
+.sys-name { font-size: clamp(1.35rem, 1.75vw, 1.7rem); line-height: 1.3; }
+.sys-marker { display: none; }
+
+[data-story] .sys-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+[data-story] .sys-track { height: calc(100svh + var(--travel)); }
+[data-story] .sys-list { display: block; }
+[data-story] .sys-name { font-weight: 250; color: var(--color-haze); transition: font-weight 320ms var(--ease-out-expo), color 200ms ease; }
+[data-story] .sys-item[data-active] .sys-name { font-weight: 800; color: var(--color-ice); }
+@media (hover: hover) and (pointer: fine) {
+  [data-story] .sys-name:hover { color: var(--color-ice); }
+}
+
+[data-story="wide"] .sys-sticky { display: flex; align-items: center; padding-top: 72px; }
+[data-story="wide"] .sys-panel { position: relative; }
+[data-story="wide"] .sys-list { position: relative; }
+[data-story="wide"] .sys-item { position: absolute; left: 0; top: 0; width: 100%; padding-left: 1.75rem; will-change: transform; }
+[data-story="wide"] .sys-name { padding-block: 0.45rem; }
+[data-story="wide"] .sys-marker { display: block; position: absolute; top: 0; width: 0.7rem; height: 1.35rem; background: var(--color-lamp); clip-path: polygon(0 0, 100% 35%, 100% 100%, 0 100%); will-change: transform; }
+
+/* Narrow: the building keeps the top 45svh, the steps travel inside the lower panel. */
+[data-story="narrow"] .sys-panel { position: absolute; inset: 43svh 0 0; overflow: hidden; background: linear-gradient(transparent, var(--color-ink) 3.5rem); }
+[data-story="narrow"] .sys-list { height: 100%; will-change: transform; }
+[data-story="narrow"] .sys-item { height: 100%; padding-top: 3rem; }
+[data-story="narrow"] .sys-name { font-size: 1.75rem; line-height: 1.2; }
+
+[tabindex="-1"]:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-canvas, .cta, .hero-link { transition: none; }
+}
