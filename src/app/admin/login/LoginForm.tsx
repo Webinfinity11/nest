@@ -13,11 +13,11 @@ export function LoginForm() {
         <h1>ადმინ პანელი</h1>
         <label className="field">
           <span>მომხმარებელი</span>
-          <input className="input" name="username" autoComplete="username" defaultValue="admin" required />
+          <input className="input" name="username" autoComplete="username" required autoFocus />
         </label>
         <label className="field">
           <span>პაროლი</span>
-          <input className="input" name="password" type="password" autoComplete="current-password" required autoFocus />
+          <input className="input" name="password" type="password" autoComplete="current-password" required />
         </label>
         {state.error && <p className="err" role="alert">{state.error}</p>}
         <button className="btn btn-lamp" disabled={pending}>{pending ? "შესვლა…" : "შესვლა"}</button>
