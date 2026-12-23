@@ -13,7 +13,7 @@ export default async function MediaPage() {
       <AdminBar current="media" />
       <main className="home">
         <div className="home-head"><h1 className="display"><span className="heavy">ფოტოები</span></h1>
-        <p className="lead">აქ ატვირთული ფოტო ნებისმიერ ფოტოს ველში შეგიძლიათ აირჩიოთ „ატვირთულებიდან არჩევით“. რეკომენდებულია WEBP ფორმატი.</p></div>
+        </div>
         {!db && <div className="notice">მონაცემთა ბაზა არ არის დაკავშირებული, ატვირთვა არ იმუშავებს.</div>}
         <Library initial={items.map((m) => ({ id: m.id, name: m.name, mime: m.mime, size: m.size, width: m.width, height: m.height, url: mediaUrl(m.id) }))} />
       </main>

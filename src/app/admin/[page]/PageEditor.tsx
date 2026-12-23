@@ -123,7 +123,6 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave, startS
         <div className="edit-head">
           <div>
             <h1 className="h1"><span className="heavy">{spec.label}</span></h1>
-            <p className="muted">{spec.about}</p>
           </div>
           <div className="seg" role="group" aria-label="ენა">
             {(["ka", "en"] as const).map((l) => (

@@ -17,7 +17,6 @@ export default async function AdminHome() {
       <main className="home">
         <div className="home-head">
           <h1 className="display"><span className="heavy">გამარჯობა,</span> <span className="light">რას შევცვლით დღეს?</span></h1>
-          <p className="lead">აირჩიეთ გვერდი. გაიხსნება მისი სექციები იმავე თანმიმდევრობით, როგორც საიტზეა, და გვერდით ცოცხალი გადახედვა.</p>
         </div>
 
         {!db && <p className="notice">მონაცემთა ბაზა არ არის დაკავშირებული (<code>DATABASE_URL</code>): ცვლილებები ვერ შეინახება.</p>}
@@ -31,7 +30,6 @@ export default async function AdminHome() {
               <Link href={`/admin/${p.id}`} className="tile">
                 <span className="tile-num">{String(i + 1).padStart(2, "0")}</span>
                 <span className="tile-title heavy">{p.label}</span>
-                <span className="tile-about">{p.about}</span>
                 <span className="tile-meta">{p.sections.length} სექცია</span>
                 <span className="tile-go">რედაქტირება →</span>
               </Link>
@@ -42,11 +40,9 @@ export default async function AdminHome() {
         <div className="home-more">
           <Link href="/admin/media" className="tile tile-small">
             <span className="tile-title heavy">ფოტოები</span>
-            <span className="tile-about">ყველა ატვირთული ფოტო ერთ ადგილას.</span>
           </Link>
           <Link href="/admin/settings" className="tile tile-small">
             <span className="tile-title heavy">პარამეტრები</span>
-            <span className="tile-about">მენიუ, Google-ში გამოჩენა, ტექნიკური წარწერები.</span>
           </Link>
         </div>
 

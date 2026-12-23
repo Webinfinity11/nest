@@ -176,12 +176,12 @@ html, body { margin: 0; }
 
 /* ---- Dashboard ---- */
 .home { max-width: 1240px; margin: 0 auto; padding: clamp(2rem, 5vw, 4.5rem) clamp(1rem, 3vw, 2.5rem) 6rem; }
-.home-head { margin-bottom: 2.5rem; }
+.home-head { margin-bottom: 2rem; }
 .display { font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
 .lead { font-size: 17px; color: var(--slate); max-width: 60ch; margin: 1rem 0 0; }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
 .tile {
-  position: relative; display: grid; gap: 0.5rem; align-content: start; min-height: 220px; height: 100%;
+  position: relative; display: grid; gap: 0.5rem; align-content: start; min-height: 170px; height: 100%;
   padding: 1.6rem 1.6rem 1.4rem; background: var(--paper); color: var(--ink) ; text-decoration: none;
   clip-path: var(--cut-l); transition: background-color 220ms ease, color 220ms ease, transform 300ms var(--ease);
 }
