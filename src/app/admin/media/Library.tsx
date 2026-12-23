@@ -49,8 +49,8 @@ export function Library({ initial }: { initial: MediaJson[] }) {
               <span className="n" title={m.name}>{m.name}</span>
               <span className="hint">{m.width && m.height ? `${m.width}×${m.height} · ` : ""}{Math.round(m.size / 1024)} KB</span>
               <span className="btns">
-                <button type="button" className="btn btn-sm" onClick={() => navigator.clipboard.writeText(m.url)}>ბმულის კოპირება</button>
-                <button type="button" className="btn btn-sm btn-danger" onClick={() => remove(m)}>წაშლა</button>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => navigator.clipboard.writeText(m.url)}>ბმულის კოპირება</button>
+                <button type="button" className="btn btn-sm btn-link btn-danger" onClick={() => remove(m)}>წაშლა</button>
               </span>
             </figcaption>
           </figure>

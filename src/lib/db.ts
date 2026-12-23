@@ -30,6 +30,12 @@ async function migrate(sql: Sql) {
       updated_at timestamptz not null default now()
     )`;
   await sql`
+    create table if not exists site_draft (
+      key text primary key,
+      data jsonb not null,
+      updated_at timestamptz not null default now()
+    )`;
+  await sql`
     create table if not exists media (
       id text primary key,
       name text not null,

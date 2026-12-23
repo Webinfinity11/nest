@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { asset } from "@/content/assets";
-import { MediaPicker, uploadImage } from "../media/client";
+import { MediaPicker, uploadImage } from "./media/client";
 
 /**
- * A photo or logo: preview, upload, pick from the library, or type a built-in file name.
+ * A photo or logo: a large preview with two clear actions, upload a new one or pick one already uploaded.
  * Logos also report their pixel size so the logo wall keeps their proportions.
  */
 export function ImageField({ value, dir, ext, hint, logo, optional, onChange, onDims }: {
@@ -36,21 +36,28 @@ export function ImageField({ value, dir, ext, hint, logo, optional, onChange, on
 
   return (
     <div className="img">
-      {logo ? (
-        <div className="img-prev logo">{src ? <i style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} /> : "ლოგო არ არის"}</div>
-      ) : (
-        <div className="img-prev" style={src ? { backgroundImage: `url(${src})` } : undefined}>{src ? null : "ფოტო არ არის"}</div>
-      )}
+      <div className={`img-prev${logo ? " img-logo" : ""}`}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}>
+        {src ? (
+          logo
+            ? <i style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img src={src} alt="" />
+        ) : (
+          <span>{optional ? "ფოტო არ არის" : "აირჩიეთ ფოტო"}</span>
+        )}
+        {busy && <span className="img-busy">იტვირთება…</span>}
+      </div>
       <div className="img-ctl">
-        <input className="in" value={value} onChange={(e) => onChange(e.target.value)} placeholder={optional ? "ფოტოს გარეშე" : ""} />
-        <div className="btns">
-          <button type="button" className="btn btn-sm" onClick={() => input.current?.click()} disabled={busy}>{busy ? "იტვირთება…" : "ატვირთვა"}</button>
-          <button type="button" className="btn btn-sm" onClick={() => setPicking(true)}>ბიბლიოთეკიდან</button>
-          {optional && value && <button type="button" className="btn btn-sm btn-danger" onClick={() => onChange("")}>მოხსნა</button>}
-        </div>
+        <button type="button" className="btn btn-ink" onClick={() => input.current?.click()} disabled={busy}>
+          {src ? "ფოტოს შეცვლა" : "ფოტოს ატვირთვა"}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={() => setPicking(true)}>ატვირთულებიდან არჩევა</button>
+        {optional && value && <button type="button" className="btn btn-link btn-danger" onClick={() => onChange("")}>ფოტოს მოხსნა</button>}
         <input ref={input} type="file" accept="image/webp,image/png,image/jpeg,image/avif,image/gif" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         {error && <p className="err">{error}</p>}
-        <span className="hint">{hint}</span>
+        {hint && <span className="hint">{hint}</span>}
       </div>
       {picking && (
         <MediaPicker onClose={() => setPicking(false)} onPick={(m) => {

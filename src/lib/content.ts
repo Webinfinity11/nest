@@ -61,16 +61,59 @@ export async function saveSection<K extends StoreKey>(key: K, data: Store[K]): P
   g.__nestStore = undefined;
 }
 
-/** Drops the saved copy, so the section falls back to the code defaults. */
-export async function resetSection(key: StoreKey): Promise<void> {
-  const sql = await db();
-  await sql`delete from site_content where key = ${key}`;
-  g.__nestStore = undefined;
-}
+/*
+ * Drafts: the admin panel saves every edit here first. The preview renders published data with drafts on top;
+ * "publish" copies drafts into site_content and the live site changes only then.
+ */
 
-export async function updatedAt(): Promise<Partial<Record<StoreKey, Date>>> {
+export async function loadDrafts(): Promise<Partial<Store>> {
   if (!hasDb()) return {};
   const sql = await db();
-  const rows = await sql<{ key: StoreKey; updated_at: Date }[]>`select key, updated_at from site_content`;
-  return Object.fromEntries(rows.map((r) => [r.key, r.updated_at]));
+  const rows = await sql<{ key: StoreKey; data: unknown }[]>`select key, data from site_draft`;
+  return Object.fromEntries(rows.map((r) => [r.key, r.data])) as Partial<Store>;
+}
+
+/** What the preview shows: the live store with every draft applied. */
+export async function loadPreviewStore(): Promise<Store> {
+  const [store, drafts] = await Promise.all([read(), loadDrafts()]);
+  return {
+    ka: merge(store.ka, drafts.ka),
+    en: merge(store.en, drafts.en),
+    shared: merge(store.shared, drafts.shared),
+  };
+}
+
+export async function saveDraft<K extends StoreKey>(key: K, data: Store[K]): Promise<void> {
+  const sql = await db();
+  await sql`
+    insert into site_draft (key, data, updated_at) values (${key}, ${sql.json(data as never)}, now())
+    on conflict (key) do update set data = excluded.data, updated_at = now()`;
+}
+
+/** Publishes every draft in one transaction. */
+export async function publishDrafts(): Promise<StoreKey[]> {
+  const sql = await db();
+  const keys = await sql.begin(async (tx) => {
+    const rows = await tx<{ key: StoreKey }[]>`
+      insert into site_content (key, data, updated_at)
+      select key, data, now() from site_draft
+      on conflict (key) do update set data = excluded.data, updated_at = now()
+      returning key`;
+    await tx`delete from site_draft`;
+    return rows.map((r) => r.key);
+  });
+  g.__nestStore = undefined;
+  return keys;
+}
+
+export async function discardDrafts(): Promise<void> {
+  const sql = await db();
+  await sql`delete from site_draft`;
+}
+
+export async function lastPublished(): Promise<Date | null> {
+  if (!hasDb()) return null;
+  const sql = await db();
+  const [row] = await sql<{ at: Date | null }[]>`select max(updated_at) as at from site_content`;
+  return row?.at ?? null;
 }

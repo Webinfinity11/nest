@@ -1,46 +1,58 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
 import { hasDb } from "@/lib/db";
-import { updatedAt } from "@/lib/content";
+import { lastPublished, loadDrafts } from "@/lib/content";
 import { AdminBar } from "./AdminBar";
-import { SECTION_TITLES } from "./schema";
-
-const CARDS = [
-  { key: "ka", href: "/admin/ka", body: "ქართული ვერსიის ყველა ტექსტი: მთავარი ბანერი, სერვისები, პროექტები, ჩვენ შესახებ, SEO." },
-  { key: "en", href: "/admin/en", body: "იგივე, ინგლისური ვერსიისთვის (/en)." },
-  { key: "shared", href: "/admin/shared", body: "ელფოსტა, ტელეფონები, პარტნიორებისა და კლიენტების ლოგოები. ორივე ენისთვის საერთოა." },
-] as const;
+import { MENU } from "./pages";
 
 export default async function AdminHome() {
   await requireAdmin();
   const db = hasDb();
-  const times = db ? await updatedAt().catch(() => ({})) : {};
-  const fmt = (d?: Date) => (d ? `ბოლოს შეინახა: ${new Date(d).toLocaleString("ka-GE", { timeZone: "Asia/Tbilisi" })}` : "ჯერ არ შეცვლილა (საწყისი ტექსტი)");
+  const [drafts, published] = db ? await Promise.all([loadDrafts(), lastPublished()]).catch(() => [{}, null] as const) : [{}, null];
+  const pending = Object.keys(drafts).length > 0;
 
   return (
     <>
-      <AdminBar current="/admin" />
-      <main className="adm-main">
-        <h1>გამარჯობა 👋</h1>
-        <p className="lead">აირჩიეთ, რისი რედაქტირება გსურთ. შენახული ცვლილება საიტზე მაშინვე ჩანს.</p>
-        {!db && (
-          <div className="notice">
-            მონაცემთა ბაზა არ არის დაკავშირებული (<code>DATABASE_URL</code>). საიტი აჩვენებს კოდში ჩაწერილ ტექსტს, შენახვა არ იმუშავებს.
-          </div>
+      <AdminBar current="" />
+      <main className="home">
+        <div className="home-head">
+          <h1 className="display"><span className="heavy">გამარჯობა,</span> <span className="light">რას შევცვლით დღეს?</span></h1>
+          <p className="lead">აირჩიეთ გვერდი. გაიხსნება მისი სექციები იმავე თანმიმდევრობით, როგორც საიტზეა, და გვერდით ცოცხალი გადახედვა.</p>
+        </div>
+
+        {!db && <p className="notice">მონაცემთა ბაზა არ არის დაკავშირებული (<code>DATABASE_URL</code>): ცვლილებები ვერ შეინახება.</p>}
+        {pending && (
+          <p className="notice notice-lamp">გაქვთ გამოუქვეყნებელი ცვლილებები. გახსენით ნებისმიერი გვერდი და დააჭირეთ „გამოქვეყნებას“.</p>
         )}
-        <div className="cards">
-          {CARDS.map((c) => (
-            <Link key={c.key} href={c.href} className="card">
-              <h2>{SECTION_TITLES[c.key]}</h2>
-              <p>{c.body}</p>
-              <p className="hint" style={{ marginTop: 10 }}>{fmt((times as Record<string, Date>)[c.key])}</p>
-            </Link>
+
+        <ol className="tiles">
+          {MENU.map((p, i) => (
+            <li key={p.id}>
+              <Link href={`/admin/${p.id}`} className="tile">
+                <span className="tile-num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="tile-title heavy">{p.label}</span>
+                <span className="tile-about">{p.about}</span>
+                <span className="tile-meta">{p.sections.length} სექცია</span>
+                <span className="tile-go">რედაქტირება →</span>
+              </Link>
+            </li>
           ))}
-          <Link href="/admin/media" className="card">
-            <h2>ფოტოები</h2>
-            <p>ატვირთული ფოტოების ბიბლიოთეკა. ფოტოს ატვირთვა პირდაპირ ველიდანაც შეიძლება.</p>
+        </ol>
+
+        <div className="home-more">
+          <Link href="/admin/media" className="tile tile-small">
+            <span className="tile-title heavy">ფოტოები</span>
+            <span className="tile-about">ყველა ატვირთული ფოტო ერთ ადგილას.</span>
+          </Link>
+          <Link href="/admin/settings" className="tile tile-small">
+            <span className="tile-title heavy">პარამეტრები</span>
+            <span className="tile-about">მენიუ, Google-ში გამოჩენა, ტექნიკური წარწერები.</span>
           </Link>
         </div>
+
+        {published && (
+          <p className="muted small">ბოლო გამოქვეყნება: {new Date(published).toLocaleString("ka-GE", { timeZone: "Asia/Tbilisi" })}</p>
+        )}
       </main>
     </>
   );

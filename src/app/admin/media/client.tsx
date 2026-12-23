@@ -44,7 +44,7 @@ export function MediaPicker({ onPick, onClose }: { onPick: (m: MediaJson) => voi
     <dialog ref={dialog} className="pick" onClose={onClose}>
       <div className="pick-head">
         <strong>ფოტოს არჩევა</strong>
-        <button type="button" className="btn btn-sm" onClick={() => dialog.current?.close()}>დახურვა</button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={() => dialog.current?.close()}>დახურვა</button>
       </div>
       {error && <p className="err" style={{ padding: 18 }}>{error}</p>}
       {items && !items.length && <p style={{ padding: 18 }}>ბიბლიოთეკა ცარიელია. ატვირთეთ ფოტო ველის „ატვირთვა“ ღილაკით.</p>}

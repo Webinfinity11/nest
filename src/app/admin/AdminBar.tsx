@@ -1,31 +1,26 @@
 import Link from "next/link";
 import { logout } from "./actions";
-import { SECTION_TITLES } from "./schema";
+import { MENU } from "./pages";
 
-const LINKS = [
-  { href: "/admin", label: "მთავარი" },
-  { href: "/admin/ka", label: SECTION_TITLES.ka },
-  { href: "/admin/en", label: SECTION_TITLES.en },
-  { href: "/admin/shared", label: SECTION_TITLES.shared },
-  { href: "/admin/media", label: "ფოტოები" },
-];
-
+/** The site's own header, as the panel's menu: one link per page of the site, then the panel's tools. */
 export function AdminBar({ current }: { current: string }) {
   return (
-    <header className="adm-bar">
-      <Link href="/admin" className="brand">
+    <header className="bar">
+      <Link href="/admin" className="bar-logo" aria-label="ადმინ პანელი">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/mark-white.svg" alt="" width={22} height={22} />
-        ადმინი
+        <img src="/brand/logo-en-horizontal-blue.svg" alt="Nest Group" width={844} height={105} />
       </Link>
-      <nav>
-        {LINKS.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>{l.label}</Link>
+      <nav className="bar-nav" aria-label="გვერდები">
+        {MENU.map((p) => (
+          <Link key={p.id} href={`/admin/${p.id}`} className="bar-link" aria-current={p.id === current ? "page" : undefined}>{p.label}</Link>
         ))}
       </nav>
-      <span className="spacer" />
-      <a href="/" target="_blank" rel="noreferrer">საიტის ნახვა ↗</a>
-      <form action={logout}><button>გასვლა</button></form>
+      <div className="bar-tools">
+        <Link href="/admin/media" className="bar-link" aria-current={current === "media" ? "page" : undefined}>ფოტოები</Link>
+        <Link href="/admin/settings" className="bar-link" aria-current={current === "settings" ? "page" : undefined}>პარამეტრები</Link>
+        <a href="/" target="_blank" rel="noreferrer" className="bar-link">საიტი ↗</a>
+        <form action={logout}><button className="bar-link bar-out">გასვლა</button></form>
+      </div>
     </header>
   );
 }

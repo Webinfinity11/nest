@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, SESSION_DAYS, authConfigured, checkCredentials, createSession } from "@/lib/auth";
 import { requireAdmin } from "@/lib/session";
-import { DEFAULTS, STORE_KEYS, resetSection, saveSection, type Store, type StoreKey } from "@/lib/content";
+import { DEFAULTS, STORE_KEYS, discardDrafts, publishDrafts, saveDraft, type Store, type StoreKey } from "@/lib/content";
 import { deleteMedia } from "@/lib/media";
 import { conforms } from "./schema";
 
@@ -43,31 +43,43 @@ export async function logout(): Promise<void> {
   redirect("/admin/login");
 }
 
-export type SaveResult = { ok: true; at: string } | { ok: false; error: string };
+
+export type SaveResult = { ok: true } | { ok: false; error: string };
 
 function isKey(k: string): k is StoreKey {
   return (STORE_KEYS as string[]).includes(k);
 }
 
-export async function saveContent(key: string, data: unknown): Promise<SaveResult> {
+/** Every edit lands here (debounced); the preview shows it, the live site does not. */
+export async function saveDraftAction(key: string, data: unknown): Promise<SaveResult> {
   await requireAdmin();
   if (!isKey(key)) return { ok: false, error: "უცნობი განყოფილება" };
   const problem = conforms(DEFAULTS[key], data, key);
   if (problem) return { ok: false, error: `მონაცემები არასწორია: ${problem}` };
   try {
-    await saveSection(key, data as Store[typeof key]);
+    await saveDraft(key, data as Store[typeof key]);
+    return { ok: true };
   } catch (e) {
     console.error(e);
     return { ok: false, error: "შენახვა ვერ მოხერხდა (მონაცემთა ბაზა)" };
   }
-  return { ok: true, at: new Date().toISOString() };
 }
 
-export async function resetContent(key: string): Promise<SaveResult> {
+export async function publishAction(): Promise<SaveResult> {
   await requireAdmin();
-  if (!isKey(key)) return { ok: false, error: "უცნობი განყოფილება" };
-  await resetSection(key);
-  return { ok: true, at: new Date().toISOString() };
+  try {
+    await publishDrafts();
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: "გამოქვეყნება ვერ მოხერხდა" };
+  }
+}
+
+export async function discardAction(): Promise<SaveResult> {
+  await requireAdmin();
+  await discardDrafts();
+  return { ok: true };
 }
 
 export async function removeMedia(id: string): Promise<void> {

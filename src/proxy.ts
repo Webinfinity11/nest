@@ -10,4 +10,4 @@ export async function proxy(request: NextRequest) {
   return NextResponse.redirect(new URL("/admin/login", request.url));
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/api/admin/:path*", "/preview/:path*"] };
