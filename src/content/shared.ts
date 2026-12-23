@@ -38,4 +38,10 @@ export const CLIENT_LOGOS: Logo[] = [
 ];
 
 /** Seed for the shared row in Postgres; the admin panel edits the live copy. */
-export const SHARED: Shared = { contact: CONTACT, partners: PARTNER_LOGOS, clients: CLIENT_LOGOS };
+export const SHARED: Shared = {
+  contact: CONTACT,
+  heroImage: "house",
+  aboutPhotos: ["bms-1", "solar-1", "ev-1", "power-1", "home-1", "bms-2", "solar-2", "power-2", "home-2"],
+  partners: PARTNER_LOGOS,
+  clients: CLIENT_LOGOS,
+};

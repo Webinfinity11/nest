@@ -8,6 +8,7 @@ import { ProjectCube } from "./site/ProjectCube";
 import { ContactSection } from "./site/ContactSection";
 import { SiteFooter } from "./site/SiteFooter";
 import { pageHref } from "@/content/pages";
+import { asset } from "@/content/assets";
 import Link from "next/link";
 
 /** Restarted step by step with the owner: preloader first, then each section. */
@@ -29,7 +30,7 @@ export function Home({ c }: { c: Content }) {
           </div>
           <div className="hero-house" tabIndex={0} aria-label={c.hero.servicesLabel}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/house.webp" alt="" width={876} height={806} fetchPriority="high" className="hero-art" />
+            <img src={asset("hero", c.shared.heroImage)} alt="" width={876} height={806} fetchPriority="high" className="hero-art" />
             {/* Each system is marked where it lives in the house; all names open together on hover, focus or tap. */}
             <ul className="hero-spots">
               {c.hero.services.map(({ id, name, detail }) => (
@@ -53,7 +54,7 @@ export function Home({ c }: { c: Content }) {
           <p className="lead mt-7 max-w-[46ch] text-slate">{c.about.body}</p>
           <Link href={pageHref(c.locale, "about")} className="cta cut-tr heavy mt-10 inline-block bg-navy px-8 py-[1.1rem] text-[1.0625rem] text-paper whitespace-nowrap">{c.about.more}</Link>
         </div>
-        <ShuffleGrid />
+        <ShuffleGrid key={c.shared.aboutPhotos.join("|")} photos={c.shared.aboutPhotos} />
       </section>
       <ClientMarquee title={c.clients.title} logos={c.shared.clients} />
       <ServiceStack s={c.services} />

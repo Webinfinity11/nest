@@ -1,14 +1,17 @@
 "use client";
 
 import { asset } from "@/content/assets";
-import { useRef, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import type { Project } from "@/content/types";
+import { ProjectModal, type ModalLabels } from "./ProjectModal";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export type WorkItem = { name: string; scope: string; photo: string };
+/** A project with a photo, and its place in the full project list (the admin preview opens it by that index). */
+export type WorkItem = { index: number; project: Project & { photo: string } };
 
 /**
  * Photos are all 16:10; cropping them to a mix of shapes gives the masonry its rhythm. The six shapes
@@ -28,8 +31,9 @@ const columnCount = () => (window.matchMedia(QUERIES[0]).matches ? 3 : window.ma
  * Masonry of projects. Items are dealt into columns round-robin (not CSS `columns`, which fills
  * one column before the next), and each card rises in once as it scrolls into view.
  */
-export function WorkGrid({ items }: { items: WorkItem[] }) {
+export function WorkGrid({ items, labels, open: openLabel }: { items: WorkItem[]; labels: ModalLabels; open: string }) {
   const root = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState<Project | null>(null);
   const cols = useSyncExternalStore(subscribe, columnCount, () => 3);
   const columns = Array.from({ length: cols }, (_, c) => items.map((item, i) => ({ item, i })).filter(({ i }) => i % cols === c));
 
@@ -50,19 +54,23 @@ export function WorkGrid({ items }: { items: WorkItem[] }) {
     <div ref={root} className="work-grid">
       {columns.map((col, c) => (
         <ul key={c} className="work-col">
-          {col.map(({ item, i }) => (
-            <li key={`${item.name}-${i}`} className="work-card">
+          {col.map(({ item: { index, project: item }, i }) => (
+            <li key={`${item.name}-${i}`} className="work-card" data-index={index}>
+              {/* The whole card opens the project; the button carries the name for screen readers. */}
+              <button type="button" className="work-open" onClick={() => setOpen(item)} aria-label={`${item.name}: ${openLabel}`} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset("portfolio", item.photo)} alt="" width={1280} height={800} loading={i < 3 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} decoding="async"
                 className="work-photo" style={{ aspectRatio: SHAPES[i % SHAPES.length] }} />
               <div className="work-caption">
                 <h2 className="work-name heavy">{item.name}</h2>
                 <p className="work-scope">{item.scope}</p>
+                <span className="work-more" aria-hidden>{openLabel} →</span>
               </div>
             </li>
           ))}
         </ul>
       ))}
+      {open && <ProjectModal project={open} labels={labels} onClose={() => setOpen(null)} />}
     </div>
   );
 }

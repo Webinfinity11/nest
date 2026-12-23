@@ -105,6 +105,7 @@ export const en: LocaleContent = {
     kinds: { bms: "Building management", scada: "SCADA", ev: "EV chargers", design: "MEP design", power: "Power supply", lowvoltage: "Weak current" },
     subcontractor: "Subcontractor",
     more: "All projects",
+    open: "View project",
     less: "Show fewer",
     prev: "Previous project",
     next: "Next project",

@@ -106,6 +106,7 @@ export const ka: LocaleContent = {
     kinds: { bms: "შენობის მართვა", scada: "SCADA", ev: "EV დამტენები", design: "MEP პროექტირება", power: "ელექტრომომარაგება", lowvoltage: "სუსტი დენები" },
     subcontractor: "ქვეკონტრაქტორი",
     more: "ყველა პროექტი",
+    open: "პროექტის ნახვა",
     less: "ნაკლების ჩვენება",
     prev: "წინა პროექტი",
     next: "შემდეგი პროექტი",

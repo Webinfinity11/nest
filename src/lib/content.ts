@@ -8,8 +8,14 @@ export type Store = { ka: LocaleContent; en: LocaleContent; shared: Shared };
 export type StoreKey = keyof Store;
 export const STORE_KEYS: StoreKey[] = ["ka", "en", "shared"];
 
+/** Every project carries the popup fields, empty until filled in, so the admin panel's shape check knows them. */
+const withProjectFields = (c: LocaleContent): LocaleContent => ({
+  ...c,
+  projects: { ...c.projects, list: c.projects.list.map((p) => ({ description: "", gallery: [], ...p })) },
+});
+
 /** The copy in src/content: what the site shows until something is saved in the admin panel. */
-export const DEFAULTS: Store = { ka, en, shared: SHARED };
+export const DEFAULTS: Store = { ka: withProjectFields(ka), en: withProjectFields(en), shared: SHARED };
 
 /**
  * Saved data over the defaults. Objects merge key by key, so a field added to the code later still has a value
@@ -24,6 +30,11 @@ function merge<T>(base: T, saved: unknown): T {
   return out as T;
 }
 
+/** Lists come from the database whole, so items saved before a field existed get it here. */
+function normalize(s: Store): Store {
+  return { ka: withProjectFields(s.ka), en: withProjectFields(s.en), shared: s.shared };
+}
+
 const TTL = 30_000;
 const g = globalThis as unknown as { __nestStore?: { at: number; value: Promise<Store> } };
 
@@ -32,7 +43,7 @@ async function read(): Promise<Store> {
   const sql = await db();
   const rows = await sql<{ key: StoreKey; data: unknown }[]>`select key, data from site_content`;
   const saved = Object.fromEntries(rows.map((r) => [r.key, r.data]));
-  return { ka: merge(DEFAULTS.ka, saved.ka), en: merge(DEFAULTS.en, saved.en), shared: merge(DEFAULTS.shared, saved.shared) };
+  return normalize({ ka: merge(DEFAULTS.ka, saved.ka), en: merge(DEFAULTS.en, saved.en), shared: merge(DEFAULTS.shared, saved.shared) });
 }
 
 /** Every page reads this; one process serves the site, so a short in-memory cache is enough and a save clears it. */
@@ -76,11 +87,11 @@ export async function loadDrafts(): Promise<Partial<Store>> {
 /** What the preview shows: the live store with every draft applied. */
 export async function loadPreviewStore(): Promise<Store> {
   const [store, drafts] = await Promise.all([read(), loadDrafts()]);
-  return {
+  return normalize({
     ka: merge(store.ka, drafts.ka),
     en: merge(store.en, drafts.en),
     shared: merge(store.shared, drafts.shared),
-  };
+  });
 }
 
 export async function saveDraft<K extends StoreKey>(key: K, data: Store[K]): Promise<void> {

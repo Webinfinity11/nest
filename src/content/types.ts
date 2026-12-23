@@ -17,6 +17,10 @@ export type Project = {
   subcontractor?: boolean;
   /** File in /public/portfolio; projects with a photo appear in the home portfolio. */
   photo?: string;
+  /** Longer text, shown in the project's popup on the portfolio page. */
+  description?: string;
+  /** More photos for the popup, after the main one. */
+  gallery?: string[];
 };
 
 export type Logo = { file: string; name: string; w: number; h: number };
@@ -31,6 +35,10 @@ export type Phone = { display: string; href: string };
 /** Data both languages share: contact details and the two logo walls. */
 export type Shared = {
   contact: { email: string; phones: Phone[] };
+  /** The house on the home hero (a cut-out on a transparent background), in /public/hero or uploaded. */
+  heroImage: string;
+  /** The reshuffling photo grid next to the home "about" text, in /public/about or uploaded. */
+  aboutPhotos: string[];
   partners: Logo[];
   clients: Logo[];
 };
@@ -53,7 +61,7 @@ export type LocaleContent = {
   systems: { title: string; list: System[] };
   services: { title: string; intro: string; pointsLabel: string; list: ServiceCard[] };
   process: { title: string; steps: { name: string; body: string }[] };
-  projects: { title: string; all: string; kinds: Record<ProjectKind, string>; subcontractor: string; more: string; less: string; prev: string; next: string; list: Project[] };
+  projects: { title: string; all: string; kinds: Record<ProjectKind, string>; subcontractor: string; more: string; open: string; less: string; prev: string; next: string; list: Project[] };
   clients: { title: string };
   partners: { title: string; body: string };
   sectors: { title: string; list: string[] };

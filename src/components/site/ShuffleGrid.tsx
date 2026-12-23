@@ -2,14 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { asset } from "@/content/assets";
 import { Flip } from "gsap/Flip";
 
 gsap.registerPlugin(Flip);
 
-/** One photo per system we build; the grid reshuffles while it is on screen. */
-const PHOTOS = ["bms-1", "solar-1", "ev-1", "power-1", "home-1", "bms-2", "solar-2", "power-2", "home-2"];
-
-const shuffle = (list: string[]) => {
+const shuffle = (list: number[]) => {
   const next = [...list];
   for (let i = next.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -18,10 +16,12 @@ const shuffle = (list: string[]) => {
   return next;
 };
 
-export function ShuffleGrid() {
+/** One photo per system we build (edited in the admin panel); the grid reshuffles while it is on screen. */
+export function ShuffleGrid({ photos }: { photos: string[] }) {
   const grid = useRef<HTMLDivElement>(null);
   const before = useRef<Flip.FlipState | null>(null);
-  const [order, setOrder] = useState(PHOTOS);
+  // Shuffles positions, not names, so the same photo may appear twice without clashing keys.
+  const [order, setOrder] = useState(() => photos.map((_, i) => i));
 
   useEffect(() => {
     const el = grid.current;
@@ -50,9 +50,9 @@ export function ShuffleGrid() {
 
   return (
     <div ref={grid} className="shuffle" aria-hidden>
-      {order.map((id) => (
+      {order.filter((i) => i < photos.length).map((i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={id} src={`/about/${id}.webp`} alt="" width={640} height={400} loading="lazy" decoding="async" />
+        <img key={i} src={asset("about", photos[i])} alt="" width={640} height={400} loading="lazy" decoding="async" />
       ))}
     </div>
   );

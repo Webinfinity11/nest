@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { Store } from "@/lib/content";
 import type { Field } from "../pages";
 import { blank, itemShape } from "../schema";
 import { ImageField } from "../ImageField";
+import { GalleryField } from "./GalleryField";
 import { getIn, resolve } from "./paths";
 
 export type Ctx = {
@@ -13,7 +14,13 @@ export type Ctx = {
   locale: "ka" | "en";
   update: (path: (string | number)[], value: unknown) => void;
   kinds: Record<string, string>;
+  /** Which item of each list is open, by field path; lifted here so a click in the preview can open one. */
+  openItems: Record<string, number | null>;
+  setOpenItem: (path: string, index: number | null) => void;
 };
+
+/** DOM id of a list item, so the editor can scroll to it. */
+export const itemId = (path: string, i: number) => `item-${path.replace(/[^a-zA-Z0-9]/g, "-")}-${i}`;
 
 const join = (base: string, path: string) => (base ? `${base}.${path}` : path);
 
@@ -121,6 +128,13 @@ function FieldView({ field, path, ctx }: { field: Field; path: string; ctx: Ctx 
         </div>
       );
     }
+    case "gallery":
+      return (
+        <div className="field">
+          <Label text={field.label} hint={field.hint} />
+          <GalleryField value={Array.isArray(value) ? (value as string[]) : []} dir={field.dir} add={field.add} onChange={set} />
+        </div>
+      );
     case "list":
       return <ListField field={field} path={path} ctx={ctx} />;
   }
@@ -145,7 +159,8 @@ function Order({ i, n, onMove, onRemove, what }: { i: number; n: number; onMove:
 function ListField({ field, path, ctx }: { field: Extract<Field, { type: "list" }>; path: string; ctx: Ctx }) {
   const at = resolve(path, ctx.locale);
   const list = (getIn(ctx.store, at) as unknown[] | undefined) ?? [];
-  const [open, setOpen] = useState<number | null>(field.startOpen ? 0 : null);
+  const open = path in ctx.openItems ? ctx.openItems[path] : field.startOpen ? 0 : null;
+  const setOpen = (i: number | null) => ctx.setOpenItem(path, i);
   const set = (v: unknown[]) => ctx.update(at, v);
 
   const title = (item: unknown, i: number) => {
@@ -171,7 +186,7 @@ function ListField({ field, path, ctx }: { field: Extract<Field, { type: "list" 
         {list.map((item, i) => {
           const isOpen = open === i;
           return (
-            <div key={i} className="item" data-open={isOpen ? "" : undefined}>
+            <div key={i} id={itemId(path, i)} className="item" data-open={isOpen ? "" : undefined}>
               <div className="item-head">
                 <button type="button" className="item-toggle" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
                   <span className="item-n">{i + 1}</span>

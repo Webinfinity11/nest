@@ -6,18 +6,25 @@ import type { Store, StoreKey } from "@/lib/content";
 import { discardAction, publishAction, saveDraftAction } from "../actions";
 import { prune } from "../schema";
 import type { PageSpec } from "../pages";
-import { Fields, type Ctx } from "./Fields";
+import { Fields, itemId, type Ctx } from "./Fields";
 import { Preview, type PreviewHandle } from "./Preview";
 import { setIn, type Locale } from "./paths";
 
 type Status = { kind: "idle" | "saving" | "saved" | "error" | "published"; text?: string };
 
-export function PageEditor({ spec, initial, defaults, hasDrafts, canSave }: {
-  spec: PageSpec; initial: Store; defaults: Store; hasDrafts: boolean; canSave: boolean;
+/** The list field a section's preview picks open (its `pick.list`), as Fields keys it. */
+const listKey = (list: string) => list;
+
+export function PageEditor({ spec, initial, defaults, hasDrafts, canSave, startSection, startItem }: {
+  spec: PageSpec; initial: Store; defaults: Store; hasDrafts: boolean; canSave: boolean; startSection?: string; startItem?: number;
 }) {
   const [store, setStore] = useState<Store>(initial);
   const [locale, setLocale] = useState<Locale>("ka");
-  const [open, setOpen] = useState<string | null>(spec.sections[0]?.id ?? null);
+  const first = spec.sections.find((s) => s.id === startSection) ?? spec.sections[0];
+  const [open, setOpen] = useState<string | null>(first?.id ?? null);
+  const [openItems, setOpenItems] = useState<Record<string, number | null>>(() =>
+    first?.pick && startItem !== undefined ? { [listKey(first.pick.list)]: startItem } : {});
+  const setOpenItem = useCallback((path: string, i: number | null) => setOpenItems((o) => ({ ...o, [path]: i })), []);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [unpublished, setUnpublished] = useState(hasDrafts);
   const preview = useRef<PreviewHandle>(null);
@@ -56,6 +63,15 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave }: {
     setStatus({ kind: "saving" });
   }, [canSave, flush]);
 
+  // Opened from a link with ?section=&item= (e.g. the dashboard): bring that item into view.
+  useEffect(() => {
+    const id = first?.pick && startItem !== undefined ? itemId(listKey(first.pick.list), startItem) : first ? `sec-${first.id}` : null;
+    if (!id || (!startSection && startItem === undefined)) return;
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 250);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (timer.current) e.preventDefault(); };
     window.addEventListener("beforeunload", warn);
@@ -78,7 +94,21 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave }: {
     window.location.reload();
   }
 
-  const ctx: Ctx = { store, defaults, locale, update, kinds: store[locale].projects.kinds };
+  const ctx: Ctx = { store, defaults, locale, update, kinds: store[locale].projects.kinds, openItems, setOpenItem };
+
+  /** Opens a section (and one of its list items), scrolls the editor to it and, unless the click came from there, the preview. */
+  function openSection(id: string, item?: number, fromPreview = false) {
+    const s = spec.sections.find((x) => x.id === id);
+    if (!s) return;
+    setOpen(id);
+    if (s.pick && item !== undefined) setOpenItem(listKey(s.pick.list), item);
+    if (!fromPreview && s.target) preview.current?.show(s.target);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = (s.pick && item !== undefined && document.getElementById(itemId(listKey(s.pick.list), item))) || document.getElementById(`sec-${id}`);
+      el?.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (fromPreview && el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1200); }
+    }));
+  }
   const statusText = {
     idle: unpublished ? "გაქვთ გამოუქვეყნებელი ცვლილებები" : "ყველაფერი გამოქვეყნებულია",
     saving: status.text ?? "ინახება…",
@@ -110,13 +140,7 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave }: {
             return (
               <li key={s.id} id={`sec-${s.id}`} className="sec" data-open={isOpen ? "" : undefined}>
                 <button type="button" className="sec-head" aria-expanded={isOpen}
-                  onClick={() => {
-                    setOpen(isOpen ? null : s.id);
-                    if (isOpen) return;
-                    if (s.target) preview.current?.show(s.target);
-                    // The section the user opened comes to the top of the editor column.
-                    requestAnimationFrame(() => document.getElementById(`sec-${s.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
-                  }}>
+                  onClick={() => (isOpen ? setOpen(null) : openSection(s.id))}>
                   <span className="sec-num">{String(i + 1).padStart(2, "0")}</span>
                   <span className="sec-text">
                     <span className="sec-title">{s.title}</span>
@@ -146,7 +170,8 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave }: {
         </div>
       </section>
 
-      <Preview ref={preview} src={`/preview/${locale}${spec.preview}`} target={spec.sections.find((s) => s.id === open)?.target} />
+      <Preview ref={preview} src={`/preview/${locale}${spec.preview}`} target={spec.sections.find((s) => s.id === open)?.target}
+        sections={spec.sections} onPick={(id, item) => openSection(id, item, true)} />
     </div>
   );
 }
