@@ -64,7 +64,6 @@ export function WorkGrid({ items, labels, open: openLabel }: { items: WorkItem[]
               <div className="work-caption">
                 <h2 className="work-name heavy">{item.name}</h2>
                 <p className="work-scope">{item.scope}</p>
-                <span className="work-more" aria-hidden>{openLabel} →</span>
               </div>
             </li>
           ))}
