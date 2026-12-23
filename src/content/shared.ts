@@ -1,4 +1,4 @@
-import type { Logo } from "./types";
+import type { Logo, Shared } from "./types";
 
 export const CONTACT = {
   email: "info@nestgroup.ge",
@@ -36,3 +36,6 @@ export const CLIENT_LOGOS: Logo[] = [
   { file: "bedegi", name: "Bedegi", w: 260, h: 318 },
   { file: "nsstudio", name: "NS Studio", w: 1287, h: 308 },
 ];
+
+/** Seed for the shared row in Postgres; the admin panel edits the live copy. */
+export const SHARED: Shared = { contact: CONTACT, partners: PARTNER_LOGOS, clients: CLIENT_LOGOS };

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Content } from "@/content/types";
-import { CONTACT } from "@/content/shared";
 import { PAGES, pageHref } from "@/content/pages";
 
 /**
@@ -33,13 +32,13 @@ export function SiteFooter({ c }: { c: Content }) {
               </div>
               <div className="foot-col">
                 <h2>{c.contact.phoneLabel}</h2>
-                <ul>{CONTACT.phones.map((p) => <li key={p.href}><a href={p.href} className="foot-link">{p.display}</a></li>)}</ul>
+                <ul>{c.shared.contact.phones.map((p) => <li key={p.href}><a href={p.href} className="foot-link">{p.display}</a></li>)}</ul>
               </div>
             </div>
             <div className="foot-write">
               <h2>{c.contact.emailLabel}</h2>
-              <a href={`mailto:${CONTACT.email}`} className="foot-pill">
-                <span className="foot-pill-text">{CONTACT.email}</span>
+              <a href={`mailto:${c.shared.contact.email}`} className="foot-pill">
+                <span className="foot-pill-text">{c.shared.contact.email}</span>
                 <span className="foot-pill-btn">{c.hero.cta}</span>
               </a>
             </div>

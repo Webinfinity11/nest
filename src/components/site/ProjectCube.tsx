@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/content/assets";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
@@ -179,7 +180,7 @@ export function ProjectCube({ locale, title, kinds, prev, next, more, projects }
             return (
               <div key={f} className="cube-face" style={{ transform: `rotateY(${f * 90}deg) translateZ(calc(var(--w) / 2))` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/portfolio/${item.photo}.webp`} alt={f === mod(k, 4) ? item.name : ""} width={1280} height={800} draggable={false} loading={near ? "eager" : "lazy"} decoding="async" />
+                <img src={asset("portfolio", item.photo ?? "")} alt={f === mod(k, 4) ? item.name : ""} width={1280} height={800} draggable={false} loading={near ? "eager" : "lazy"} decoding="async" />
                 <span ref={(el) => { shades.current[f] = el; }} className="cube-shade" aria-hidden />
               </div>
             );

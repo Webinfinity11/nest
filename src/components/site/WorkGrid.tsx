@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/content/assets";
 import { useRef, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -52,7 +53,7 @@ export function WorkGrid({ items }: { items: WorkItem[] }) {
           {col.map(({ item, i }) => (
             <li key={`${item.name}-${i}`} className="work-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/portfolio/${item.photo}.webp`} alt="" width={1280} height={800} loading={i < 3 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} decoding="async"
+              <img src={asset("portfolio", item.photo)} alt="" width={1280} height={800} loading={i < 3 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} decoding="async"
                 className="work-photo" style={{ aspectRatio: SHAPES[i % SHAPES.length] }} />
               <div className="work-caption">
                 <h2 className="work-name heavy">{item.name}</h2>

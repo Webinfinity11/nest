@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Locale, PageId } from "@/content/types";
+import type { Locale, PageId, Shared } from "@/content/types";
 import { PAGES, pageHref } from "@/content/pages";
-import { CONTACT } from "@/content/shared";
 import { LANGS } from "./LangMenu";
 
 type Props = {
@@ -15,6 +14,7 @@ type Props = {
   close: string;
   emailLabel: string;
   phoneLabel: string;
+  contact: Shared["contact"];
 };
 
 /**
@@ -23,7 +23,7 @@ type Props = {
  * languages and contacts. Everything is a CSS transition on `data-open`, so a quick re-tap reverses
  * from wherever it is instead of restarting.
  */
-export function MobileMenu({ locale, page, labels, menu, close, emailLabel, phoneLabel }: Props) {
+export function MobileMenu({ locale, page, labels, menu, close, emailLabel, phoneLabel, contact }: Props) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -86,11 +86,11 @@ export function MobileMenu({ locale, page, labels, menu, close, emailLabel, phon
             <dl className="mm-contacts">
               <div>
                 <dt>{emailLabel}</dt>
-                <dd><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></dd>
+                <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
               </div>
               <div>
                 <dt>{phoneLabel}</dt>
-                <dd>{CONTACT.phones.map((p) => <a key={p.href} href={p.href}>{p.display}</a>)}</dd>
+                <dd>{contact.phones.map((p) => <a key={p.href} href={p.href}>{p.display}</a>)}</dd>
               </div>
             </dl>
           </div>

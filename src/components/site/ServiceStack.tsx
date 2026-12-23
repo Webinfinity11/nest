@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/content/assets";
 import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -51,7 +52,7 @@ export function ServiceStack({ s }: { s: Content["services"] }) {
                 </ul>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/services/${item.photo}.webp`} alt="" width={1280} height={800} loading="lazy" decoding="async" className="stack-photo" />
+              <img src={asset("services", item.photo)} alt="" width={1280} height={800} loading="lazy" decoding="async" className="stack-photo" />
             </article>
           </li>
         ))}

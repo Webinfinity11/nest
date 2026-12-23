@@ -26,7 +26,20 @@ export type ServiceId = "bms" | "scada" | "energy" | "lowvoltage" | "solar" | "e
 /** The site's pages, in header order. */
 export type PageId = "home" | "about" | "portfolio" | "services" | "contact";
 
-export type Content = {
+export type Phone = { display: string; href: string };
+
+/** Data both languages share: contact details and the two logo walls. */
+export type Shared = {
+  contact: { email: string; phones: Phone[] };
+  partners: Logo[];
+  clients: Logo[];
+};
+
+/** What every page and component receives: one language plus the shared data. */
+export type Content = LocaleContent & { shared: Shared };
+
+/** One language's copy, as stored in Postgres under its locale (seeded from ka.ts / en.ts). */
+export type LocaleContent = {
   locale: Locale;
   meta: { title: string; description: string };
   nav: { systems: string; projects: string; company: string; contact: string; menu: string; close: string; skip: string };

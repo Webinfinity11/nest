@@ -1,6 +1,6 @@
-import type { Content } from "./types";
+import type { LocaleContent } from "./types";
 
-export const ka: Content = {
+export const ka: LocaleContent = {
   locale: "ka",
   meta: {
     title: "Nest Group | ტექნოლოგიები, რომლებიც ქმნის მომავალს",

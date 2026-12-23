@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/content/assets";
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -40,7 +41,7 @@ export function StoryChapter({ chapter, first }: { chapter: Chapter; first?: boo
       <div className="story-stage">
         <div className="story-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/about-page/${chapter.image}.webp`} alt="" width={2048} height={1280} decoding="async" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className="story-photo" />
+          <img src={asset("about-page", chapter.image)} alt="" width={2048} height={1280} decoding="async" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className="story-photo" />
           <div className="story-shade" aria-hidden />
         </div>
         <div className="story-copy">

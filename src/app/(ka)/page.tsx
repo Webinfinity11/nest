@@ -1,6 +1,6 @@
-import { ka } from "@/content/ka";
+import { getContent } from "@/lib/content";
 import { Home } from "@/components/Home";
 
-export default function Page() {
-  return <Home c={ka} />;
+export default async function Page() {
+  return <Home c={await getContent("ka")} />;
 }

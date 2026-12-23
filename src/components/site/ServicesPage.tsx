@@ -1,3 +1,4 @@
+import { asset } from "@/content/assets";
 import type { Content } from "@/content/types";
 import { PageShell } from "./PageShell";
 
@@ -11,7 +12,7 @@ export function ServicesPage({ c }: { c: Content }) {
             <div className="svc-media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/services/${item.photo}.webp`}
+                src={asset("services", item.photo)}
                 alt=""
                 width={1280}
                 height={800}

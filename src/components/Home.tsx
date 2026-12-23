@@ -1,5 +1,4 @@
 import type { Content } from "@/content/types";
-import { CLIENT_LOGOS } from "@/content/shared";
 import { Intro } from "./intro/Intro";
 import { SiteHeader } from "./site/SiteHeader";
 import { ShuffleGrid } from "./site/ShuffleGrid";
@@ -56,7 +55,7 @@ export function Home({ c }: { c: Content }) {
         </div>
         <ShuffleGrid />
       </section>
-      <ClientMarquee title={c.clients.title} logos={CLIENT_LOGOS} />
+      <ClientMarquee title={c.clients.title} logos={c.shared.clients} />
       <ServiceStack s={c.services} />
       <ProjectCube
         locale={c.locale}

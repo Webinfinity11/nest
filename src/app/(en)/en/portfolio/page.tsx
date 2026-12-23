@@ -1,9 +1,12 @@
-import { en } from "@/content/en";
+import type { Metadata } from "next";
+import { getContent } from "@/lib/content";
 import { metadataFor } from "@/app/Document";
 import { PortfolioPage } from "@/components/site/PortfolioPage";
 
-export const metadata = metadataFor(en, "portfolio");
+export async function generateMetadata(): Promise<Metadata> {
+  return metadataFor(await getContent("en"), "portfolio");
+}
 
-export default function Page() {
-  return <PortfolioPage c={en} />;
+export default async function Page() {
+  return <PortfolioPage c={await getContent("en")} />;
 }

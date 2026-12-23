@@ -37,7 +37,7 @@ export function SiteHeader({ c, page, hero = false }: { c: Content; page: PageId
             <span className="site-wide"><LangMenu locale={c.locale} page={page} /></span>
             <Link href={`${pageHref(c.locale, "home")}#contact`} className="site-pill site-pill-dark site-cta">{c.hero.cta}</Link>
             <MobileMenu locale={c.locale} page={page} labels={c.pages} menu={c.nav.menu} close={c.nav.close}
-              emailLabel={c.contact.emailLabel} phoneLabel={c.contact.phoneLabel} />
+              emailLabel={c.contact.emailLabel} phoneLabel={c.contact.phoneLabel} contact={c.shared.contact} />
           </div>
         </div>
       </header>

@@ -18,8 +18,8 @@ Separate engineering systems become one centralized, easily managed ecosystem.
 Precise, modern, confident. Motto: "Engineering Intelligence. Building the Future."
 
 ## Constraints
-- Front-end only, static export. No backend, no forms that pretend to send: contact is mailto, tel and copy.
-- Georgian is the default (`/`), English at `/en`. All copy lives in `src/content`; more content will be added later by the owner.
+- Node server on Railway with Postgres; copy is edited in `/admin` (see README). No forms that pretend to send: contact is mailto, tel and copy.
+- Georgian is the default (`/`), English at `/en`. Default copy lives in `src/content`; the owner edits the live copy in `/admin`.
 - Never invent clients, numbers, certificates, years, photos or testimonials. Only what is in `src/content`.
 - Subcontracted projects stay marked as such.
 

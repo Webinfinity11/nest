@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Front-end only: `pnpm build` writes a fully static site to ./out
-  output: "export",
+  // A Node server (Railway): pages read their copy from Postgres, edited in /admin.
   images: { unoptimized: true },
   devIndicators: false, // its badge covers the preloader counter
   turbopack: {

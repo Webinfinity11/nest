@@ -1,6 +1,6 @@
-import type { Content } from "./types";
+import type { LocaleContent } from "./types";
 
-export const en: Content = {
+export const en: LocaleContent = {
   locale: "en",
   meta: {
     title: "Nest Group | Engineering Intelligence. Building the Future.",

@@ -1,3 +1,4 @@
+import { asset } from "@/content/assets";
 import type { CSSProperties } from "react";
 import type { Logo } from "@/content/types";
 import { MarqueeViewport } from "./MarqueeViewport";
@@ -16,7 +17,7 @@ export function ClientMarquee({ title, logos, id = "clients", reverse }: { title
       {logos.map((logo) => (
         <li key={logo.file}>
           <span role={copy ? undefined : "img"} aria-label={copy ? undefined : logo.name} className="marquee-logo"
-            style={{ ...size(logo), maskImage: `url(/logos/${logo.file}.png)`, WebkitMaskImage: `url(/logos/${logo.file}.png)` }} />
+            style={{ ...size(logo), maskImage: `url(${asset("logos", logo.file, "png")})`, WebkitMaskImage: `url(${asset("logos", logo.file, "png")})` }} />
         </li>
       ))}
     </ul>
