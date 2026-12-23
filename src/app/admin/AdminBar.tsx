@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { logout } from "./actions";
 import { MENU } from "./pages";
+import { MobileMenu } from "./MobileMenu";
+
+const TOOLS = [
+  { id: "media", href: "/admin/media", label: "ფოტოები" },
+  { id: "settings", href: "/admin/settings", label: "პარამეტრები" },
+];
 
 /** The site's own header, as the panel's menu: one link per page of the site, then the panel's tools. */
 export function AdminBar({ current }: { current: string }) {
+  const links = [...MENU.map((p) => ({ id: p.id, href: `/admin/${p.id}`, label: p.label })), ...TOOLS];
   return (
     <header className="bar">
       <Link href="/admin" className="bar-logo" aria-label="ადმინ პანელი">
@@ -16,11 +23,13 @@ export function AdminBar({ current }: { current: string }) {
         ))}
       </nav>
       <div className="bar-tools">
-        <Link href="/admin/media" className="bar-link" aria-current={current === "media" ? "page" : undefined}>ფოტოები</Link>
-        <Link href="/admin/settings" className="bar-link" aria-current={current === "settings" ? "page" : undefined}>პარამეტრები</Link>
+        {TOOLS.map((t) => (
+          <Link key={t.id} href={t.href} className="bar-link" aria-current={current === t.id ? "page" : undefined}>{t.label}</Link>
+        ))}
         <a href="/" target="_blank" rel="noreferrer" className="bar-link">საიტი ↗</a>
         <form action={logout}><button className="bar-link bar-out">გასვლა</button></form>
       </div>
+      <MobileMenu links={links} current={current} logout={logout} />
     </header>
   );
 }

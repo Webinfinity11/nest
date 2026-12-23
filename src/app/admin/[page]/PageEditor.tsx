@@ -26,6 +26,8 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave, startS
     first?.pick && startItem !== undefined ? { [listKey(first.pick.list)]: startItem } : {});
   const setOpenItem = useCallback((path: string, i: number | null) => setOpenItems((o) => ({ ...o, [path]: i })), []);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // Phones show the editor or the preview, one at a time; wider screens show both and ignore this.
+  const [view, setView] = useState<"edit" | "preview">("edit");
   const [unpublished, setUnpublished] = useState(hasDrafts);
   const preview = useRef<PreviewHandle>(null);
 
@@ -118,7 +120,13 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave, startS
   }[status.kind];
 
   return (
-    <div className="edit">
+    <div className="edit" data-view={view}>
+      <div className="mtabs" role="tablist" aria-label="ხედი">
+        <button type="button" role="tab" aria-selected={view === "edit"} onClick={() => setView("edit")}>რედაქტირება</button>
+        <button type="button" role="tab" aria-selected={view === "preview"} onClick={() => setView("preview")}>
+          გადახედვა{unpublished ? <span className="mtabs-dot" aria-label="გამოუქვეყნებელი ცვლილებებით" /> : null}
+        </button>
+      </div>
       <section className="edit-side" aria-label="რედაქტორი">
         <div className="edit-head">
           <div>
@@ -170,7 +178,7 @@ export function PageEditor({ spec, initial, defaults, hasDrafts, canSave, startS
       </section>
 
       <Preview ref={preview} src={`/preview/${locale}${spec.preview}`} target={spec.sections.find((s) => s.id === open)?.target}
-        sections={spec.sections} onPick={(id, item) => openSection(id, item, true)} />
+        sections={spec.sections} onPick={(id, item) => { setView("edit"); openSection(id, item, true); }} />
     </div>
   );
 }

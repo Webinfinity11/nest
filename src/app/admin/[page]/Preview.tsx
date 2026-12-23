@@ -178,9 +178,11 @@ export function Preview({ src, target, ref, sections, onPick }: {
     pendingShow.current = undefined;
   }
 
-  const width = device === "desktop" ? DESKTOP : MOBILE;
-  const scale = device === "desktop" ? Math.min(1, size.w / DESKTOP) : Math.min(1, (size.h - 24) / 844);
-  const height = device === "desktop" ? size.h / (scale || 1) : 844;
+  // On a phone the frame simply fills the panel at its own width: that is the phone layout, at full size.
+  const narrow = size.w > 0 && size.w < 600;
+  const width = narrow ? size.w : device === "desktop" ? DESKTOP : MOBILE;
+  const scale = narrow ? 1 : device === "desktop" ? Math.min(1, size.w / DESKTOP) : Math.min(1, (size.h - 24) / 844);
+  const height = narrow ? size.h : device === "desktop" ? size.h / (scale || 1) : 844;
 
   return (
     <section className="pv" aria-label="გადახედვა">
@@ -197,12 +199,12 @@ export function Preview({ src, target, ref, sections, onPick }: {
         </div>
         <a className="pv-open" href={src} target="_blank" rel="noreferrer">ახალ ფანჯარაში ↗</a>
       </div>
-      {picking && <p className="pv-hint">მიიტანეთ კურსორი საიტის ნაწილზე და დააჭირეთ, გაიხსნება მისი რედაქტორი. გასასვლელად დააჭირეთ Esc-ს.</p>}
-      <div ref={box} className="pv-box" data-device={device}>
+      {picking && <p className="pv-hint">დააჭირეთ საიტის ნებისმიერ ნაწილს და გაიხსნება მისი რედაქტორი.</p>}
+      <div ref={box} className="pv-box" data-device={narrow ? "phone" : device}>
         {size.w > 0 && (
           <div className="pv-stage" style={{ width: width * scale, height: height * scale }}>
             <iframe
-              key={frameKey}
+              key={`${frameKey}${narrow ? "-n" : ""}`}
               ref={frame}
               src={src}
               title="საიტის გადახედვა"
